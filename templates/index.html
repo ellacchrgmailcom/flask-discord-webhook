@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>הבוט של אלה</title>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <h1>שלחי הודעה לדיסקורד</h1>
+    <input type="text" id="userText" placeholder="כתבי משהו כאן...">
+    <button onclick="sendText()">שלחי!</button>
+
+    <script>
+        function sendText() {
+            const textValue = document.getElementById('userText').value;
+            fetch('/input_text', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({text: textValue})
+            })
+            .then(response => response.json())
+            .then(data => alert(data.message));
+        }
+    </script>
+</body>
+</html>
