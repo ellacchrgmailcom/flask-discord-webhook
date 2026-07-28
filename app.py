@@ -1,15 +1,16 @@
-
+import os
 from flask import Flask, request, jsonify, render_template
 from discord_webhook import DiscordWebhook
 import sqlite3
 from datetime import datetime, timedelta
+
 
 #עם עיברית
 app = Flask(__name__)
 app.config['JSON_AS_ASCII'] = False
 
 # הגדרת הכתובת לדיסקורד (ה-URL )
-my_discord_webhook_url = "https://discord.com/api/webhooks/1485589415458897920/5i09ABkM7jkCyafKebGcD2s0zQhNtMZD2l7SIu52aB3XuHZFRv9gATLlyyaeDkjgf69A"
+my_discord_webhook_url = os.getenv("DISCORD_WEBHOOK_URL")
 
 #  חיבור לבסיס הנתונים ויצירת הטבלה )
 conn = sqlite3.connect('messages.db', check_same_thread=False)
@@ -25,7 +26,14 @@ conn.commit()
 
 #  פונקציה לשליחה לדיסקורד
 def send_to_discord(text):
-    webhook = DiscordWebhook(url=my_discord_webhook_url, content=text)
+    if not my_discord_webhook_url:
+        raise RuntimeError("DISCORD_WEBHOOK_URL is not configured")
+
+    webhook = DiscordWebhook(
+        url=my_discord_webhook_url,
+        content=text
+    )
+
     webhook.execute()
 
 #  פונקציה לשמירה בבסיס הנתונים )
@@ -65,4 +73,4 @@ def history():
     return jsonify(messages)
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=False)
