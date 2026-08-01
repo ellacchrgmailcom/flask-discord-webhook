@@ -67,13 +67,21 @@ pipeline {
 
         stage('Deploy with Ansible') {
             steps {
-                sshagent(credentials: ['ec2-ssh-key']) {
-                    sh '''
-                        ansible-playbook \
-                            -i inventory.ini \
-                            deploy-playbook.yml \
-                            -e "docker_image=${IMAGE_NAME}:${BUILD_NUMBER}"
-                    '''
+                withCredentials([
+                    string(
+                        credentialsId: 'discord-webhook-url',
+                        variable: 'DISCORD_WEBHOOK_URL'
+                    )
+                ]) {
+                    sshagent(credentials: ['ec2-ssh-key']) {
+                        sh '''
+                            ansible-playbook \
+                                -i inventory.ini \
+                                deploy-playbook.yml \
+                                -e "docker_image=${IMAGE_NAME}:${BUILD_NUMBER}" \
+                                -e "discord_webhook_url=$DISCORD_WEBHOOK_URL"
+                        '''
+                    }
                 }
             }
         }

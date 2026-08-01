@@ -4,7 +4,7 @@
   become: true
 
   vars:
-    docker_image: "500prella/flask-discord-webhook:1.0"
+    docker_image: "500prella/flask-discord-webhook:latest"
     container_name: "flask-discord-webhook"
     application_port: "5000"
 
@@ -34,4 +34,5 @@
         restart_policy: unless-stopped
         published_ports:
           - "{{ application_port }}:5000"
-          
+        env:
+          DISCORD_WEBHOOK_URL: "{{ discord_webhook_url }}"
